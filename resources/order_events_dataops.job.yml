@@ -1,0 +1,42 @@
+resources:
+  jobs:
+    order_events_dataops:
+      name: energy_trading_dataops
+      description: Initialize the synthetic Bronze source and append one wave per manual run.
+      max_concurrent_runs: 1
+      # Optional daily schedule, disabled until deliberately enabled.
+      schedule:
+        quartz_cron_expression: "0 0 9 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+      parameters:
+        - name: operation
+          default: append_next
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: mode
+          default: demo
+        - name: arrival_batch_id
+          default: "1"
+        - name: num_orders
+          default: "1000"
+        - name: seed
+          default: "42"
+        - name: duplicate_ratio
+          default: "0.05"
+        - name: out_of_order_ratio
+          default: "0.10"
+        - name: wave_size
+          default: "500"
+      tasks:
+        - task_key: seed_order_events
+          # No cluster configuration: use serverless notebook compute.
+          max_retries: 0
+          timeout_seconds: 1800
+          notebook_task:
+            notebook_path: ../dataops/order_events_demo.py
+            source: WORKSPACE
+            base_parameters:
+              repo_root: ${workspace.file_path}

@@ -1,0 +1,26 @@
+bundle:
+  name: databricks-sdp-use-cases
+
+include:
+  - resources/*.job.yml
+  - resources/*.pipeline.yml
+
+variables:
+  catalog:
+    default: workspace
+  schema:
+    default: energy_trading
+
+# Deploy DataOps files and the triggered Silver pipeline together.
+sync:
+  exclude:
+    - tests/**
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://dbc-986b37c5-b610.cloud.databricks.com
+      profile: free-edition
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}

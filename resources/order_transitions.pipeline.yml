@@ -1,0 +1,16 @@
+resources:
+  pipelines:
+    order_transitions:
+      name: energy_trading_order_transitions
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      continuous: false
+      channel: PREVIEW
+      configuration:
+        energy_trading.catalog: ${var.catalog}
+        energy_trading.schema: ${var.schema}
+        spark.sql.session.timeZone: UTC
+      libraries:
+        - file:
+            path: ../src/transformations/silver_order_transitions.py
